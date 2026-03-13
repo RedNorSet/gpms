@@ -1,0 +1,105 @@
+{% extends 'base.html' %}
+{% block title %}{{ team.name }} — GPMS{% endblock %}
+{% block page_title %}{{ team.name }}{% endblock %}
+{% block nav_team %}active{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+
+  <!-- Team Members Card -->
+  <div class="col-md-7">
+    <div class="card border-0 shadow-sm">
+      <div class="card-body p-4">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+          <h5 class="fw-bold mb-0">Team Members</h5>
+          <span class="badge bg-primary">{{ members.count }} member{{ members.count|pluralize }}</span>
+        </div>
+
+        <table class="table table-hover align-middle">
+          <thead class="table-light">
+            <tr>
+              <th>Name</th>
+              <th>Student ID</th>
+              <th>Department</th>
+              <th>Role</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for m in members %}
+            <tr>
+              <td>
+                <div class="d-flex align-items-center gap-2">
+                  <div class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center"
+                       style="width:34px;height:34px;font-size:0.85rem;flex-shrink:0;">
+                    {{ m.user.full_name|first|upper }}
+                  </div>
+                  {{ m.user.full_name|default:m.user.username }}
+                </div>
+              </td>
+              <td class="text-muted">{{ m.user.student_id|default:"—" }}</td>
+              <td class="text-muted">{{ m.user.department|default:"—" }}</td>
+              <td>
+                {% if m.role == 'leader' %}
+                  <span class="badge bg-warning text-dark">Leader</span>
+                {% else %}
+                  <span class="badge bg-secondary">Member</span>
+                {% endif %}
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+
+        {% if not user.is_student or is_leader %}
+        {% else %}
+        <a href="{% url 'team_leave' team.pk %}" class="btn btn-outline-danger btn-sm mt-2"
+           onclick="return confirm('Are you sure you want to leave this team?')">
+          Leave Team
+        </a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Invite + Project Card -->
+  <div class="col-md-5">
+
+    {% if is_leader %}
+    <div class="card border-0 shadow-sm mb-4">
+      <div class="card-body p-4">
+        <h5 class="fw-bold mb-1">Invite a Member</h5>
+        <p class="text-muted small mb-3">Enter their student ID to add them to the team.</p>
+        <form method="post" action="{% url 'team_invite' team.pk %}">
+          {% csrf_token %}
+          <div class="input-group">
+            {{ invite_form.student_id }}
+            <button class="btn btn-primary" type="submit">
+              <i class="fas fa-user-plus"></i> Invite
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+    {% endif %}
+
+    <div class="card border-0 shadow-sm">
+      <div class="card-body p-4">
+        <h5 class="fw-bold mb-1">Project</h5>
+        {% if team.project %}
+          <p class="text-muted small mb-2">{{ team.project.title }}</p>
+          <span class="badge bg-{{ team.project.get_status_badge }}">
+            {{ team.project.get_status_display }}
+          </span>
+          <a href="#" class="btn btn-outline-primary btn-sm mt-3 d-block">View Project</a>
+        {% else %}
+          <p class="text-muted small mb-3">No project submitted yet.</p>
+          {% if is_leader %}
+          <a href="#" class="btn btn-primary btn-sm">Submit Proposal</a>
+          {% endif %}
+        {% endif %}
+      </div>
+    </div>
+
+  </div>
+</div>
+{% endblock %}

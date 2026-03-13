@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+{% block title %}Users — GPMS{% endblock %}
+{% block page_title %}User Management{% endblock %}
+
+{% block content %}
+<div class="card border-0 shadow-sm">
+  <div class="card-body p-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+      <h5 class="fw-bold mb-0">All Users</h5>
+      <a href="{% url 'user_create' %}" class="btn btn-primary">
+        <i class="fas fa-user-plus me-1"></i> Create User
+      </a>
+    </div>
+
+    <table class="table table-hover align-middle">
+      <thead class="table-light">
+        <tr>
+          <th>Name</th>
+          <th>Username</th>
+          <th>Role</th>
+          <th>Department</th>
+          <th>Student ID</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for u in users %}
+        <tr>
+          <td>
+            <div class="d-flex align-items-center gap-2">
+              <div class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center"
+                   style="width:32px;height:32px;font-size:0.8rem;flex-shrink:0;">
+                {{ u.full_name|first|upper|default:u.username|first|upper }}
+              </div>
+              {{ u.full_name|default:"—" }}
+            </div>
+          </td>
+          <td class="text-muted">{{ u.username }}</td>
+          <td>
+            <span class="badge bg-{% if u.role == 'coordinator' %}danger{% elif u.role == 'supervisor' %}primary{% else %}secondary{% endif %}">
+              {{ u.role|title }}
+            </span>
+          </td>
+          <td class="text-muted">{{ u.department|default:"—" }}</td>
+          <td class="text-muted">{{ u.student_id|default:"—" }}</td>
+          <td>
+            {% if u.role != 'coordinator' %}
+            <a href="{% url 'user_edit' u.pk %}" class="btn btn-sm btn-outline-primary">
+              <i class="fas fa-edit"></i> Edit
+            </a>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

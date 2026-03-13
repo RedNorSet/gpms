@@ -1,0 +1,115 @@
+{% extends 'base.html' %}
+{% block title %}{{ supervisor.full_name }} — GPMS{% endblock %}
+{% block page_title %}Supervisor Profile{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+
+  <!-- Profile Card -->
+  <div class="col-md-4">
+    <div class="card border-0 shadow-sm">
+      <div class="card-body p-4 text-center">
+        {% if supervisor.avatar %}
+        <img src="{{ supervisor.avatar.url }}" class="rounded-circle mb-3" width="90" height="90" style="object-fit:cover">
+        {% else %}
+        <div class="rounded-circle bg-primary d-flex align-items-center justify-content-center text-white fw-bold mx-auto mb-3"
+             style="width:90px;height:90px;font-size:2rem">
+          {{ supervisor.full_name|first|upper }}
+        </div>
+        {% endif %}
+
+        <h5 class="fw-bold mb-1">{{ supervisor.full_name }}</h5>
+        <p class="text-muted mb-3">{{ supervisor.department|default:"—" }}</p>
+
+        {% with profile=supervisor.supervisor_profile %}
+        {% if profile %}
+        <div class="row g-2 text-center mb-3">
+          <div class="col-6">
+            <div class="border rounded p-2">
+              <div class="fw-bold text-primary">{{ profile.current_load }}</div>
+              <small class="text-muted">Active Teams</small>
+            </div>
+          </div>
+          <div class="col-6">
+            <div class="border rounded p-2">
+              <div class="fw-bold text-primary">{{ profile.max_teams }}</div>
+              <small class="text-muted">Max Teams</small>
+            </div>
+          </div>
+        </div>
+        {% if profile.available %}
+        <span class="badge bg-success px-3 py-2">Accepting Students</span>
+        {% else %}
+        <span class="badge bg-secondary px-3 py-2">Not Taking Students</span>
+        {% endif %}
+        {% endif %}
+        {% endwith %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Details + Request -->
+  <div class="col-md-8">
+    {% with profile=supervisor.supervisor_profile %}
+    {% if profile and profile.expertise %}
+    <div class="card border-0 shadow-sm mb-4">
+      <div class="card-body p-4">
+        <h6 class="fw-bold mb-3"><i class="fas fa-microscope me-2 text-primary"></i>Expertise & Research Interests</h6>
+        <p class="mb-0" style="white-space:pre-line">{{ profile.expertise }}</p>
+      </div>
+    </div>
+    {% endif %}
+    {% endwith %}
+
+    <!-- Send Request (students with a team only) -->
+    {% if user.is_student %}
+    <div class="card border-0 shadow-sm">
+      <div class="card-body p-4">
+        <h6 class="fw-bold mb-3"><i class="fas fa-paper-plane me-2 text-primary"></i>Send Supervision Request</h6>
+
+        {% if not membership %}
+        <div class="alert alert-warning mb-0">
+          You need to be part of a team before sending a request.
+          <a href="{% url 'team_create' %}" class="alert-link">Create a team</a>.
+        </div>
+
+        {% elif existing_request %}
+        <div class="alert alert-{% if existing_request.status == 'accepted' %}success{% elif existing_request.status == 'declined' %}danger{% else %}info{% endif %} mb-0">
+          {% if existing_request.status == 'pending' %}
+          <i class="fas fa-clock me-1"></i> Your request is pending — waiting for a response.
+          {% elif existing_request.status == 'accepted' %}
+          <i class="fas fa-check me-1"></i> Your request was <strong>accepted</strong>! The coordinator will finalise the assignment.
+          {% else %}
+          <i class="fas fa-times me-1"></i> Your request was <strong>declined</strong>. You may try another supervisor.
+          {% endif %}
+        </div>
+
+        {% else %}
+        <form method="post" action="{% url 'supervision_request_send' supervisor.pk %}">
+          {% csrf_token %}
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Project Title</label>
+            <input type="text" name="title" class="form-control" placeholder="What is your project about?" required>
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Your Pitch</label>
+            <textarea name="pitch" class="form-control" rows="5"
+              placeholder="Describe your idea, why it interests you, and what you hope to achieve. Be specific — this is your chance to impress!" required></textarea>
+          </div>
+          <button type="submit" class="btn btn-primary px-4">
+            <i class="fas fa-paper-plane me-1"></i> Send Request
+          </button>
+        </form>
+        {% endif %}
+      </div>
+    </div>
+    {% endif %}
+  </div>
+
+</div>
+<div class="mt-3">
+  <a href="{% url 'supervisor_list' %}" class="btn btn-outline-secondary btn-sm">
+    <i class="fas fa-arrow-left me-1"></i> Back to Supervisors
+  </a>
+</div>
+{% endblock %}

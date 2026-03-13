@@ -1,0 +1,55 @@
+{% extends 'base.html' %}
+{% block title %}Supervisors — GPMS{% endblock %}
+{% block page_title %}Browse Supervisors{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+  {% for sup in supervisors %}
+  {% with profile=sup.supervisor_profile %}
+  <div class="col-md-4">
+    <div class="card border-0 shadow-sm h-100">
+      <div class="card-body p-4">
+        <div class="d-flex align-items-center gap-3 mb-3">
+          {% if sup.avatar %}
+          <img src="{{ sup.avatar.url }}" class="rounded-circle" width="52" height="52" style="object-fit:cover">
+          {% else %}
+          <div class="rounded-circle bg-primary d-flex align-items-center justify-content-center text-white fw-bold"
+               style="width:52px;height:52px;font-size:1.3rem">
+            {{ sup.full_name|first|upper }}
+          </div>
+          {% endif %}
+          <div>
+            <div class="fw-bold">{{ sup.full_name }}</div>
+            <small class="text-muted">{{ sup.department|default:"Department N/A" }}</small>
+          </div>
+        </div>
+
+        {% if profile %}
+        <p class="text-muted small mb-2">{{ profile.expertise|truncatechars:120 }}</p>
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <small class="text-muted">
+            <i class="fas fa-users me-1"></i>
+            {{ profile.current_load }}/{{ profile.max_teams }} teams
+          </small>
+          {% if profile.available %}
+          <span class="badge bg-success">Available</span>
+          {% else %}
+          <span class="badge bg-secondary">Not Taking</span>
+          {% endif %}
+        </div>
+        {% endif %}
+
+        <a href="{% url 'supervisor_profile' sup.pk %}" class="btn btn-outline-primary btn-sm w-100">
+          View Profile
+        </a>
+      </div>
+    </div>
+  </div>
+  {% endwith %}
+  {% empty %}
+  <div class="col-12">
+    <p class="text-muted">No supervisors registered yet.</p>
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}

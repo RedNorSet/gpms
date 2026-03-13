@@ -1,0 +1,173 @@
+{% extends 'base.html' %}
+{% block title %}Analytics — GPMS{% endblock %}
+{% block page_title %}Analytics{% endblock %}
+{% block nav_analytics %}active{% endblock %}
+
+{% block extra_css %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+{% endblock %}
+
+{% block content %}
+<!-- Top stat cards -->
+<div class="row g-3 mb-4">
+  <div class="col-md-3">
+    <div class="card border-0 shadow-sm text-center">
+      <div class="card-body py-4">
+        <h2 class="fw-bold text-primary">{{ total_projects }}</h2>
+        <p class="text-muted mb-0">Total Projects</p>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="card border-0 shadow-sm text-center">
+      <div class="card-body py-4">
+        <h2 class="fw-bold text-success">{{ total_teams }}</h2>
+        <p class="text-muted mb-0">Active Teams</p>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="card border-0 shadow-sm text-center">
+      <div class="card-body py-4">
+        <h2 class="fw-bold text-info">{{ total_students }}</h2>
+        <p class="text-muted mb-0">Students</p>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="card border-0 shadow-sm text-center {% if at_risk_count %}border-danger{% endif %}">
+      <div class="card-body py-4">
+        <h2 class="fw-bold text-danger">{{ at_risk_count }}</h2>
+        <p class="text-muted mb-0">At-Risk Projects</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Charts row -->
+<div class="row g-4 mb-4">
+  <div class="col-md-6">
+    <div class="card border-0 shadow-sm">
+      <div class="card-body p-4">
+        <h6 class="fw-bold mb-3">Projects by Status</h6>
+        <canvas id="projectStatusChart" height="220"></canvas>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-6">
+    <div class="card border-0 shadow-sm">
+      <div class="card-body p-4">
+        <h6 class="fw-bold mb-3">Milestones by Status</h6>
+        <canvas id="milestoneChart" height="220"></canvas>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Supervisor load + scores -->
+<div class="row g-4">
+  <div class="col-md-6">
+    <div class="card border-0 shadow-sm">
+      <div class="card-body p-4">
+        <h6 class="fw-bold mb-3">Supervisor Load (Active Projects)</h6>
+        {% if supervisors %}
+        <table class="table table-hover align-middle">
+          <thead class="table-light">
+            <tr><th>Supervisor</th><th>Department</th><th>Active Projects</th></tr>
+          </thead>
+          <tbody>
+            {% for s in supervisors %}
+            <tr>
+              <td class="fw-semibold">{{ s.full_name }}</td>
+              <td class="text-muted">{{ s.department|default:"—" }}</td>
+              <td>
+                <div class="d-flex align-items-center gap-2">
+                  <div class="progress flex-grow-1" style="height:6px">
+                    {% with profile=s.supervisor_profile %}
+                    <div class="progress-bar bg-primary"
+                         style="width:{% if profile %}{% widthratio s.load profile.max_teams 100 %}{% else %}0{% endif %}%">
+                    </div>
+                    {% endwith %}
+                  </div>
+                  <span class="fw-semibold">{{ s.load }}</span>
+                </div>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+        {% else %}
+        <p class="text-muted">No supervisors yet.</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-6">
+    <div class="card border-0 shadow-sm">
+      <div class="card-body p-4">
+        <h6 class="fw-bold mb-3">Project Average Scores</h6>
+        {% if project_scores %}
+        <table class="table table-hover align-middle">
+          <thead class="table-light">
+            <tr><th>Project</th><th>Avg Score</th></tr>
+          </thead>
+          <tbody>
+            {% for ps in project_scores %}
+            <tr>
+              <td class="fw-semibold">{{ ps.title|truncatechars:35 }}</td>
+              <td>
+                <div class="d-flex align-items-center gap-2">
+                  <div class="progress flex-grow-1" style="height:6px">
+                    <div class="progress-bar {% if ps.avg >= 80 %}bg-success{% elif ps.avg >= 60 %}bg-warning{% else %}bg-danger{% endif %}"
+                         style="width:{{ ps.avg }}%"></div>
+                  </div>
+                  <span class="fw-semibold">{{ ps.avg }}</span>
+                </div>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+        {% else %}
+        <p class="text-muted">No scored deliverables yet.</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+const projectStatusChart = new Chart(document.getElementById('projectStatusChart'), {
+  type: 'doughnut',
+  data: {
+    labels: {{ status_labels|safe }},
+    datasets: [{
+      data: {{ status_counts|safe }},
+      backgroundColor: ['#6c757d','#0dcaf0','#0d6efd','#dc3545','#198754','#212529'],
+      borderWidth: 2,
+    }]
+  },
+  options: { plugins: { legend: { position: 'bottom' } }, cutout: '60%' }
+});
+
+const milestoneChart = new Chart(document.getElementById('milestoneChart'), {
+  type: 'bar',
+  data: {
+    labels: {{ ms_labels|safe }},
+    datasets: [{
+      label: 'Milestones',
+      data: {{ ms_counts|safe }},
+      backgroundColor: ['#6c757d','#0dcaf0','#0d6efd','#198754','#dc3545'],
+      borderRadius: 4,
+    }]
+  },
+  options: {
+    plugins: { legend: { display: false } },
+    scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } }
+  }
+});
+</script>
+{% endblock %}

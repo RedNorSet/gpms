@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+
+{% block title %}Login — GPMS{% endblock %}
+
+{% block auth_content %}
+<div class="min-vh-100 d-flex align-items-center justify-content-center" style="background:#1a1f36;">
+  <div class="card shadow-lg" style="width:420px; border-radius:12px; overflow:hidden;">
+    <div class="card-body p-5">
+      <div class="text-center mb-4">
+        <i class="fas fa-graduation-cap fa-3x text-primary mb-3"></i>
+        <h3 class="fw-bold">GPMS</h3>
+        <p class="text-muted">Graduation Project Management System</p>
+      </div>
+
+      <form method="post">
+        {% csrf_token %}
+        <div class="mb-3">
+          <label class="form-label fw-semibold">Username</label>
+          {{ form.username }}
+        </div>
+        <div class="mb-4">
+          <label class="form-label fw-semibold">Password</label>
+          {{ form.password }}
+        </div>
+        <button type="submit" class="btn btn-primary w-100 py-2 fw-semibold">
+          Sign In
+        </button>
+      </form>
+
+      {% if messages %}
+        {% for message in messages %}
+        <div class="alert alert-danger mt-3 mb-0">{{ message }}</div>
+        {% endfor %}
+      {% endif %}
+
+      <hr class="my-4"/>
+      <p class="text-center text-muted mb-0">
+        New student? <a href="{% url 'register' %}">Create an account</a>
+      </p>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,44 @@
+{% extends 'base.html' %}
+{% block title %}Submit Proposal — GPMS{% endblock %}
+{% block page_title %}Submit Project Proposal{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-7">
+    <div class="card border-0 shadow-sm">
+      <div class="card-body p-4">
+
+        <div class="alert alert-info d-flex align-items-center gap-2 mb-4">
+          <i class="fas fa-info-circle"></i>
+          <span>Submitting on behalf of team <strong>{{ team.name }}</strong></span>
+        </div>
+
+        <form method="post">
+          {% csrf_token %}
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Project Title</label>
+            {{ form.title }}
+            {% if form.title.errors %}
+              <div class="text-danger small mt-1">{{ form.title.errors.0 }}</div>
+            {% endif %}
+          </div>
+          <div class="mb-4">
+            <label class="form-label fw-semibold">Project Description</label>
+            {{ form.description }}
+            {% if form.description.errors %}
+              <div class="text-danger small mt-1">{{ form.description.errors.0 }}</div>
+            {% endif %}
+          </div>
+          <div class="d-flex gap-2">
+            <button type="submit" class="btn btn-primary px-4">
+              <i class="fas fa-paper-plane me-1"></i> Submit Proposal
+            </button>
+            <a href="{% url 'dashboard' %}" class="btn btn-outline-secondary px-4">Cancel</a>
+          </div>
+        </form>
+
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

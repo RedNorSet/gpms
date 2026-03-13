@@ -1,0 +1,162 @@
+{% extends 'base.html' %}
+{% block title %}{{ meeting.title }} — GPMS{% endblock %}
+{% block page_title %}{{ meeting.title }}{% endblock %}
+{% block nav_meetings %}active{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+
+  <!-- Meeting Info -->
+  <div class="col-md-7">
+    <div class="card border-0 shadow-sm mb-4">
+      <div class="card-body p-4">
+        <div class="d-flex justify-content-between align-items-start mb-3">
+          <h5 class="fw-bold mb-0">{{ meeting.title }}</h5>
+          <div class="d-flex gap-2">
+            <span class="badge bg-{% if meeting.meeting_type == 'final' %}danger{% elif meeting.meeting_type == 'review' %}warning text-dark{% else %}secondary{% endif %}">
+              {{ meeting.get_meeting_type_display }}
+            </span>
+            <span class="badge bg-{% if meeting.status == 'approved' %}success{% elif meeting.status == 'rejected' %}danger{% else %}warning text-dark{% endif %}">
+              {{ meeting.get_status_display }}
+            </span>
+          </div>
+        </div>
+
+        <div class="row g-3">
+          <div class="col-6">
+            <small class="text-muted">Date & Time</small>
+            <div class="fw-semibold">{{ meeting.datetime|date:"M d, Y — H:i" }}</div>
+          </div>
+          <div class="col-6">
+            <small class="text-muted">Location</small>
+            <div class="fw-semibold">{{ meeting.location|default:"Not specified" }}</div>
+          </div>
+          <div class="col-6">
+            <small class="text-muted">Project</small>
+            <div><a href="{% url 'project_detail' project.pk %}">{{ project.title }}</a></div>
+          </div>
+          <div class="col-6">
+            <small class="text-muted">Scheduled by</small>
+            <div class="fw-semibold">{{ meeting.scheduled_by.full_name }}</div>
+          </div>
+        </div>
+
+        {% if meeting.notes %}
+        <hr/>
+        <small class="text-muted">Notes / Agenda</small>
+        <p class="mb-0">{{ meeting.notes }}</p>
+        {% endif %}
+
+        {% if meeting.status == 'rejected' and meeting.supervisor_notes %}
+        <hr/>
+        <div class="alert alert-danger mb-0 py-2">
+          <small class="fw-semibold">Rejection reason:</small>
+          <p class="mb-0">{{ meeting.supervisor_notes }}</p>
+        </div>
+        {% endif %}
+
+        <!-- Supervisor approve / reject buttons -->
+        {% if user.is_supervisor and meeting.status == 'pending' %}
+        <hr/>
+        <div class="d-flex gap-2">
+          <form method="post" action="{% url 'meeting_approve' meeting.pk %}">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-success btn-sm px-3">
+              <i class="fas fa-check me-1"></i> Approve
+            </button>
+          </form>
+          <a href="{% url 'meeting_reject' meeting.pk %}" class="btn btn-danger btn-sm px-3">
+            <i class="fas fa-times me-1"></i> Reject
+          </a>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Attendance -->
+    <div class="card border-0 shadow-sm">
+      <div class="card-body p-4">
+        <h6 class="fw-bold mb-3">Attendance</h6>
+
+        {% if user.is_supervisor %}
+        <form method="post" action="{% url 'meeting_attendance' meeting.pk %}">
+          {% csrf_token %}
+          <table class="table align-middle mb-3">
+            <thead class="table-light">
+              <tr><th>Student</th><th>Status</th></tr>
+            </thead>
+            <tbody>
+              {% for record in attendance %}
+              <tr>
+                <td>{{ record.user.full_name }}</td>
+                <td>
+                  <select name="attendance_{{ record.user.pk }}" class="form-select form-select-sm" style="width:130px">
+                    <option value="present" {% if record.status == 'present' %}selected{% endif %}>Present</option>
+                    <option value="absent"  {% if record.status == 'absent'  %}selected{% endif %}>Absent</option>
+                    <option value="excused" {% if record.status == 'excused' %}selected{% endif %}>Excused</option>
+                  </select>
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+          <button type="submit" class="btn btn-primary btn-sm">Save Attendance</button>
+        </form>
+
+        {% else %}
+        <table class="table align-middle">
+          <thead class="table-light">
+            <tr><th>Student</th><th>Status</th></tr>
+          </thead>
+          <tbody>
+            {% for record in attendance %}
+            <tr>
+              <td>{{ record.user.full_name }}</td>
+              <td>
+                {% if record.status == 'present' %}
+                  <span class="badge bg-success">Present</span>
+                {% elif record.status == 'excused' %}
+                  <span class="badge bg-warning text-dark">Excused</span>
+                {% else %}
+                  <span class="badge bg-danger">Absent</span>
+                {% endif %}
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+        {% endif %}
+
+      </div>
+    </div>
+  </div>
+
+  <!-- Sidebar -->
+  <div class="col-md-5">
+    <div class="card border-0 shadow-sm">
+      <div class="card-body p-4">
+        <h6 class="fw-bold mb-3">All Meetings</h6>
+        {% for m in project.meetings.all %}
+        <a href="{% url 'meeting_detail' m.pk %}"
+           class="d-block p-2 rounded mb-1 text-decoration-none {% if m.pk == meeting.pk %}bg-primary text-white{% else %}text-muted{% endif %}">
+          <div class="d-flex justify-content-between align-items-center">
+            <small class="fw-semibold {% if m.pk == meeting.pk %}text-white{% else %}text-dark{% endif %}">{{ m.title }}</small>
+            <span class="badge bg-{% if m.status == 'approved' %}success{% elif m.status == 'rejected' %}danger{% else %}warning text-dark{% endif %} ms-1" style="font-size:0.65rem">
+              {{ m.get_status_display }}
+            </span>
+          </div>
+          <small>{{ m.datetime|date:"M d, Y" }}</small>
+        </a>
+        {% endfor %}
+        <hr/>
+        {% if not user.is_coordinator %}
+        <a href="{% url 'meeting_create' %}" class="btn btn-outline-primary btn-sm w-100">
+          <i class="fas fa-plus me-1"></i> Schedule Another
+        </a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+</div>
+{% endblock %}

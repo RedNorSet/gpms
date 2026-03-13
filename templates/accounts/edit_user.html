@@ -1,0 +1,64 @@
+{% extends 'base.html' %}
+{% block title %}Edit User — GPMS{% endblock %}
+{% block page_title %}Edit User{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-6">
+    <div class="card border-0 shadow-sm">
+      <div class="card-body p-4">
+        <div class="d-flex align-items-center gap-3 mb-4">
+          <div class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center"
+               style="width:48px;height:48px;font-size:1.2rem;">
+            {{ target.full_name|first|upper }}
+          </div>
+          <div>
+            <h5 class="fw-bold mb-0">{{ target.full_name }}</h5>
+            <small class="text-muted">{{ target.username }} · {{ target.role|title }}</small>
+          </div>
+        </div>
+
+        <form method="post">
+          {% csrf_token %}
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Role</label>
+            {{ form.role }}
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Full Name</label>
+            {{ form.full_name }}
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Username</label>
+            {{ form.username }}
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Email</label>
+            {{ form.email }}
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Department</label>
+            {{ form.department }}
+          </div>
+          <div class="mb-4">
+            <label class="form-label fw-semibold">New Password</label>
+            {{ form.new_password }}
+            <small class="text-muted">Leave blank to keep current password.</small>
+          </div>
+
+          {% if form.errors %}
+          <div class="alert alert-danger">
+            {% for field in form %}{% for error in field.errors %}<div>{{ error }}</div>{% endfor %}{% endfor %}
+          </div>
+          {% endif %}
+
+          <div class="d-flex gap-2">
+            <button type="submit" class="btn btn-primary px-4">Save Changes</button>
+            <a href="{% url 'user_list' %}" class="btn btn-outline-secondary px-4">Cancel</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

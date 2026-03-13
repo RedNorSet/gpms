@@ -1,0 +1,147 @@
+{% extends 'base.html' %}
+{% block title %}{{ milestone.title }} — GPMS{% endblock %}
+{% block page_title %}{{ milestone.title }}{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+
+  <!-- Deliverables -->
+  <div class="col-md-8">
+
+    <!-- Milestone Info -->
+    <div class="card border-0 shadow-sm mb-4">
+      <div class="card-body p-4">
+        <div class="d-flex justify-content-between align-items-start">
+          <div>
+            <h5 class="fw-bold mb-1">{{ milestone.title }}</h5>
+            <p class="text-muted mb-0">{{ milestone.description }}</p>
+          </div>
+          <span class="badge bg-{% if milestone.status == 'approved' %}success{% elif milestone.status == 'submitted' %}info{% elif milestone.status == 'overdue' %}danger{% else %}secondary{% endif %} fs-6">
+            {{ milestone.get_status_display }}
+          </span>
+        </div>
+        <hr/>
+        <div class="row g-2">
+          <div class="col-4">
+            <small class="text-muted">Due Date</small>
+            <div class="fw-semibold">{{ milestone.due_date|date:"M d, Y" }}</div>
+          </div>
+          <div class="col-4">
+            <small class="text-muted">Weight</small>
+            <div class="fw-semibold">{{ milestone.weight }}%</div>
+          </div>
+          <div class="col-4">
+            <small class="text-muted">Project</small>
+            <div class="fw-semibold">
+              <a href="{% url 'project_detail' project.pk %}">{{ project.title }}</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Deliverables List -->
+    <div class="card border-0 shadow-sm">
+      <div class="card-body p-4">
+        <h6 class="fw-bold mb-3">Submissions</h6>
+
+        {% if deliverables %}
+        {% for d in deliverables %}
+        <div class="border rounded p-3 mb-3">
+          <div class="d-flex justify-content-between align-items-start">
+            <div>
+              <i class="fas fa-file me-2 text-primary"></i>
+              <a href="{{ d.file.url }}" target="_blank">{{ d.filename }}</a>
+              {% if d.is_latest %}<span class="badge bg-success ms-2">Latest</span>{% endif %}
+              <div class="text-muted small mt-1">
+                v{{ d.version }} — uploaded by {{ d.uploaded_by.full_name }} on {{ d.uploaded_at|date:"M d, Y" }}
+              </div>
+              {% if d.notes %}<p class="text-muted small mb-0 mt-1">{{ d.notes }}</p>{% endif %}
+            </div>
+          </div>
+
+          <!-- Feedback on this deliverable -->
+          {% if d.feedback.all %}
+          <div class="mt-3 ps-3 border-start border-primary">
+            {% for fb in d.feedback.all %}
+            <div class="mb-2">
+              <div class="d-flex justify-content-between">
+                <small class="fw-semibold text-primary">{{ fb.given_by.full_name }}</small>
+                {% if fb.score %}<span class="badge bg-primary">Score: {{ fb.score }}/100</span>{% endif %}
+              </div>
+              <p class="text-muted small mb-0">{{ fb.comment }}</p>
+            </div>
+            {% endfor %}
+          </div>
+          {% endif %}
+
+          <!-- Supervisor: give feedback -->
+          {% if user.is_supervisor and d.is_latest %}
+          <div class="mt-3">
+            <button class="btn btn-sm btn-outline-primary" data-bs-toggle="collapse"
+                    data-bs-target="#feedback_{{ d.pk }}">
+              <i class="fas fa-comment me-1"></i> Give Feedback
+            </button>
+            <div class="collapse mt-2" id="feedback_{{ d.pk }}">
+              <form method="post" action="{% url 'deliverable_review' d.pk %}">
+                {% csrf_token %}
+                <div class="mb-2">{{ feedback_form.comment }}</div>
+                <div class="mb-2">
+                  <label class="form-label small">Score (optional)</label>
+                  {{ feedback_form.score }}
+                </div>
+                <button type="submit" class="btn btn-primary btn-sm">Submit Feedback</button>
+              </form>
+            </div>
+          </div>
+          {% endif %}
+
+        </div>
+        {% endfor %}
+        {% else %}
+        <p class="text-muted">No submissions yet.</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Upload + Actions -->
+  <div class="col-md-4">
+
+    {% if user.is_student %}
+    <div class="card border-0 shadow-sm mb-4">
+      <div class="card-body p-4">
+        <h6 class="fw-bold mb-3">Upload Deliverable</h6>
+        <form method="post" action="{% url 'deliverable_upload' milestone.pk %}" enctype="multipart/form-data">
+          {% csrf_token %}
+          <div class="mb-3">
+            <label class="form-label small fw-semibold">File</label>
+            {{ upload_form.file }}
+          </div>
+          <div class="mb-3">
+            <label class="form-label small fw-semibold">Notes</label>
+            {{ upload_form.notes }}
+          </div>
+          <button type="submit" class="btn btn-primary w-100">
+            <i class="fas fa-upload me-1"></i> Upload
+          </button>
+        </form>
+      </div>
+    </div>
+    {% endif %}
+
+    <div class="card border-0 shadow-sm">
+      <div class="card-body p-4">
+        <h6 class="fw-bold mb-2">All Milestones</h6>
+        {% for m in project.milestones.all %}
+        <a href="{% url 'milestone_detail' m.pk %}"
+           class="d-block p-2 rounded mb-1 text-decoration-none {% if m.pk == milestone.pk %}bg-primary text-white{% else %}text-muted{% endif %}">
+          <small>{{ m.title }}</small>
+        </a>
+        {% endfor %}
+      </div>
+    </div>
+
+  </div>
+</div>
+{% endblock %}

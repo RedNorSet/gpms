@@ -1,0 +1,199 @@
+{% extends 'base.html' %}
+{% block title %}{{ project.title }} — GPMS{% endblock %}
+{% block page_title %}{{ project.title }}{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+
+  <!-- Project Info -->
+  <div class="col-md-8">
+    <div class="card border-0 shadow-sm mb-4">
+      <div class="card-body p-4">
+        <div class="d-flex justify-content-between align-items-start mb-3">
+          <h5 class="fw-bold mb-0">{{ project.title }}</h5>
+          <span class="badge bg-{{ project.get_status_badge }} fs-6">
+            {{ project.get_status_display }}
+          </span>
+        </div>
+        <p class="text-muted">{{ project.description }}</p>
+
+        <hr/>
+        <div class="row text-sm g-2">
+          <div class="col-6">
+            <span class="text-muted">Team</span>
+            <div class="fw-semibold">{{ project.team.name }}</div>
+          </div>
+          <div class="col-6">
+            <span class="text-muted">Supervisor</span>
+            <div class="fw-semibold">{{ project.supervisor.full_name|default:"Not assigned" }}</div>
+          </div>
+          <div class="col-6">
+            <span class="text-muted">Submitted</span>
+            <div class="fw-semibold">{{ project.submitted_at|date:"M d, Y"|default:"—" }}</div>
+          </div>
+          <div class="col-6">
+            <span class="text-muted">Approved</span>
+            <div class="fw-semibold">{{ project.approved_at|date:"M d, Y"|default:"—" }}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Milestones -->
+    <div class="card border-0 shadow-sm">
+      <div class="card-body p-4">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h6 class="fw-bold mb-0">Milestones</h6>
+          {% if user.is_supervisor and project.supervisor == user %}
+          <a href="{% url 'milestone_create' project.pk %}" class="btn btn-sm btn-primary">
+            <i class="fas fa-plus me-1"></i> Add Milestone
+          </a>
+          {% endif %}
+        </div>
+
+        {% for milestone in project.milestones.all %}
+        <a href="{% url 'milestone_detail' milestone.pk %}" class="text-decoration-none">
+          <div class="border rounded p-3 mb-2 d-flex justify-content-between align-items-center">
+            <div>
+              <div class="fw-semibold text-dark">{{ milestone.title }}</div>
+              <small class="text-muted">Due: {{ milestone.due_date|date:"M d, Y" }} · {{ milestone.weight }}%</small>
+            </div>
+            <span class="badge bg-{% if milestone.status == 'approved' %}success{% elif milestone.status == 'submitted' %}info{% elif milestone.status == 'overdue' %}danger{% else %}secondary{% endif %}">
+              {{ milestone.get_status_display }}
+            </span>
+          </div>
+        </a>
+        {% empty %}
+        <p class="text-muted mb-0">No milestones yet.</p>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Actions Sidebar -->
+  <div class="col-md-4">
+
+    <!-- Progress -->
+    <div class="card border-0 shadow-sm mb-4">
+      <div class="card-body p-4">
+        <h6 class="fw-bold mb-3">Progress</h6>
+        <div class="d-flex justify-content-between mb-1">
+          <small class="text-muted">Completion</small>
+          <small class="fw-semibold">{{ project.completion_percent }}%</small>
+        </div>
+        <div class="progress" style="height:8px;">
+          <div class="progress-bar bg-success" style="width:{{ project.completion_percent }}%"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Grade Summary -->
+    <div class="card border-0 shadow-sm mb-4">
+      <div class="card-body p-4">
+        <h6 class="fw-bold mb-3">Grade Summary</h6>
+        {% with milestones=project.milestones.all %}
+        {% if milestones %}
+        <table class="table table-sm align-middle mb-2">
+          <thead class="table-light">
+            <tr><th>Milestone</th><th class="text-end">Score</th></tr>
+          </thead>
+          <tbody>
+            {% for ms in milestones %}
+            {% with fb=ms.latest_deliverable %}
+            <tr>
+              <td>
+                <small class="fw-semibold">{{ ms.title }}</small><br>
+                <small class="text-muted">Weight: {{ ms.weight }}%</small>
+              </td>
+              <td class="text-end">
+                {% if fb %}
+                  {% with score=fb.feedback.last.score %}
+                  {% if score %}
+                  <span class="badge bg-{% if score >= 80 %}success{% elif score >= 60 %}warning text-dark{% else %}danger{% endif %}">
+                    {{ score }}
+                  </span>
+                  {% else %}
+                  <span class="text-muted small">—</span>
+                  {% endif %}
+                  {% endwith %}
+                {% else %}
+                <span class="text-muted small">—</span>
+                {% endif %}
+              </td>
+            </tr>
+            {% endwith %}
+            {% endfor %}
+          </tbody>
+        </table>
+        {% else %}
+        <p class="text-muted small mb-0">No milestones yet.</p>
+        {% endif %}
+        {% endwith %}
+      </div>
+    </div>
+
+    <!-- Coordinator Actions -->
+    {% if user.is_coordinator %}
+    {% if project.status == 'submitted' %}
+    <div class="card border-0 shadow-sm mb-4 border-warning">
+      <div class="card-body p-4">
+        <h6 class="fw-bold mb-3">Review Proposal</h6>
+        <form method="post" action="{% url 'project_approve' project.pk %}">
+          {% csrf_token %}
+          <button name="action" value="approve" class="btn btn-success w-100 mb-2">
+            <i class="fas fa-check me-1"></i> Approve
+          </button>
+        </form>
+        <button class="btn btn-danger w-100" data-bs-toggle="collapse" data-bs-target="#rejectForm">
+          <i class="fas fa-times me-1"></i> Reject
+        </button>
+        <div class="collapse mt-3" id="rejectForm">
+          <form method="post" action="{% url 'project_approve' project.pk %}">
+            {% csrf_token %}
+            {{ reject_form.reason }}
+            <button name="action" value="reject" class="btn btn-danger w-100 mt-2">
+              Confirm Rejection
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+    {% endif %}
+
+    {% if project.status == 'approved' and not project.supervisor %}
+    <div class="card border-0 shadow-sm mb-4">
+      <div class="card-body p-4">
+        <h6 class="fw-bold mb-3">Assign Supervisor</h6>
+        <a href="{% url 'project_assign' project.pk %}" class="btn btn-primary w-100">
+          <i class="fas fa-user-plus me-1"></i> Assign Supervisor
+        </a>
+      </div>
+    </div>
+    {% endif %}
+    {% endif %}
+
+    <!-- Rejection reason -->
+    {% if project.status == 'rejected' and project.rejection_reason %}
+    <div class="card border-0 shadow-sm border-danger mb-4">
+      <div class="card-body p-4">
+        <h6 class="fw-bold text-danger mb-2">Rejection Reason</h6>
+        <p class="text-muted mb-0">{{ project.rejection_reason }}</p>
+      </div>
+    </div>
+    {% endif %}
+
+    <!-- Student: submit proposal button -->
+    {% if user.is_student %}
+    <div class="card border-0 shadow-sm">
+      <div class="card-body p-4">
+        <h6 class="fw-bold mb-2">Team</h6>
+        <a href="{% url 'team_detail' project.team.pk %}" class="btn btn-outline-primary w-100">
+          <i class="fas fa-users me-1"></i> View Team
+        </a>
+      </div>
+    </div>
+    {% endif %}
+
+  </div>
+</div>
+{% endblock %}

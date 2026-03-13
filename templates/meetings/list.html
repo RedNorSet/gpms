@@ -1,0 +1,63 @@
+{% extends 'base.html' %}
+{% block title %}Meetings — GPMS{% endblock %}
+{% block page_title %}Meetings{% endblock %}
+{% block nav_meetings %}active{% endblock %}
+
+{% block content %}
+<div class="card border-0 shadow-sm">
+  <div class="card-body p-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+      <h5 class="fw-bold mb-0">Meetings</h5>
+      {% if not user.is_coordinator %}
+      <a href="{% url 'meeting_create' %}" class="btn btn-primary">
+        <i class="fas fa-plus me-1"></i> Schedule Meeting
+      </a>
+      {% endif %}
+    </div>
+
+    {% if meetings %}
+    <table class="table table-hover align-middle">
+      <thead class="table-light">
+        <tr>
+          <th>Title</th>
+          <th>Project</th>
+          <th>Date & Time</th>
+          <th>Location</th>
+          <th>Type</th>
+          <th>Status</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for meeting in meetings %}
+        <tr>
+          <td class="fw-semibold">{{ meeting.title }}</td>
+          <td class="text-muted">{{ meeting.project.title }}</td>
+          <td>{{ meeting.datetime|date:"M d, Y — H:i" }}</td>
+          <td class="text-muted">{{ meeting.location|default:"—" }}</td>
+          <td>
+            <span class="badge bg-{% if meeting.meeting_type == 'final' %}danger{% elif meeting.meeting_type == 'review' %}warning text-dark{% else %}secondary{% endif %}">
+              {{ meeting.get_meeting_type_display }}
+            </span>
+          </td>
+          <td>
+            <span class="badge bg-{% if meeting.status == 'approved' %}success{% elif meeting.status == 'rejected' %}danger{% else %}warning text-dark{% endif %}">
+              {{ meeting.get_status_display }}
+            </span>
+          </td>
+          <td>
+            <a href="{% url 'meeting_detail' meeting.pk %}" class="btn btn-sm btn-outline-primary">View</a>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <p class="text-muted">No meetings scheduled yet.</p>
+    {% if not user.is_coordinator %}
+    <a href="{% url 'meeting_create' %}" class="btn btn-primary">Schedule your first meeting</a>
+    {% endif %}
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
