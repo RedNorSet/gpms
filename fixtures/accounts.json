@@ -1,0 +1,292 @@
+[
+{
+  "model": "accounts.user",
+  "pk": 1,
+  "fields": {
+    "password": "pbkdf2_sha256$1200000$VC54dQlZ9TJD0sNcut4fXE$YZbp0GrIWsYewOr3iEm6O+FiVnLOmPh7s353JPRDIsA=",
+    "last_login": "2026-03-13T05:01:03.073Z",
+    "is_superuser": true,
+    "username": "admin",
+    "first_name": "",
+    "last_name": "",
+    "email": "admin@gpms.com",
+    "is_staff": true,
+    "is_active": true,
+    "date_joined": "2026-03-13T03:35:19.346Z",
+    "role": "coordinator",
+    "full_name": "Admin",
+    "student_id": null,
+    "department": "",
+    "avatar": "",
+    "groups": [],
+    "user_permissions": []
+  }
+},
+{
+  "model": "accounts.user",
+  "pk": 2,
+  "fields": {
+    "password": "pbkdf2_sha256$1200000$M2jaSgJhWRBmI6i0HQr4JY$wPL8oyB9CLQ7aoLksMcIJmGOLRmFxINmmwBfJBx46WQ=",
+    "last_login": "2026-04-18T17:14:09.513Z",
+    "is_superuser": false,
+    "username": "kkkkk",
+    "first_name": "",
+    "last_name": "",
+    "email": "dsdsdsds@gmail.com",
+    "is_staff": false,
+    "is_active": true,
+    "date_joined": "2026-03-13T03:42:21.652Z",
+    "role": "student",
+    "full_name": "yasir",
+    "student_id": "1212121212",
+    "department": "sdsd",
+    "avatar": "",
+    "groups": [],
+    "user_permissions": []
+  }
+},
+{
+  "model": "accounts.user",
+  "pk": 3,
+  "fields": {
+    "password": "pbkdf2_sha256$1200000$e12RiBhksZsrpdNC4Pq33T$g/DfDqi00rWLkSVRtIqUdXBi9641nc+hxf/bRCAl5ws=",
+    "last_login": "2026-03-13T04:46:09.645Z",
+    "is_superuser": false,
+    "username": "dr_ahmed",
+    "first_name": "",
+    "last_name": "",
+    "email": "ahmed@gpms.com",
+    "is_staff": false,
+    "is_active": true,
+    "date_joined": "2026-03-13T03:57:06.475Z",
+    "role": "supervisor",
+    "full_name": "Dr. Ahmed Al-Rashid",
+    "student_id": null,
+    "department": "Computer Science",
+    "avatar": "",
+    "groups": [],
+    "user_permissions": []
+  }
+},
+{
+  "model": "accounts.user",
+  "pk": 4,
+  "fields": {
+    "password": "pbkdf2_sha256$1200000$2DAXWe3vxtDPUKY6S2uUtU$3iK1cbAaUzyBPIyTR/YeZqiRKBIdJrOSP3J+9xLzU5E=",
+    "last_login": null,
+    "is_superuser": false,
+    "username": "dr_sarah",
+    "first_name": "",
+    "last_name": "",
+    "email": "",
+    "is_staff": false,
+    "is_active": true,
+    "date_joined": "2026-03-13T04:25:09.361Z",
+    "role": "supervisor",
+    "full_name": "Dr. Sarah Al-Rashid",
+    "student_id": null,
+    "department": "Computer Science",
+    "avatar": "",
+    "groups": [],
+    "user_permissions": []
+  }
+},
+{
+  "model": "accounts.user",
+  "pk": 5,
+  "fields": {
+    "password": "pbkdf2_sha256$1200000$ooXO3fUn0FGlkwhNb30ln2$DheAqM4xhxZAkcyrzDEBoluZ8wX938yfVxyuGLE5P5c=",
+    "last_login": null,
+    "is_superuser": false,
+    "username": "dr_omar",
+    "first_name": "",
+    "last_name": "",
+    "email": "",
+    "is_staff": false,
+    "is_active": true,
+    "date_joined": "2026-03-13T04:25:09.692Z",
+    "role": "supervisor",
+    "full_name": "Dr. Omar Khalid",
+    "student_id": null,
+    "department": "Software Engineering",
+    "avatar": "",
+    "groups": [],
+    "user_permissions": []
+  }
+},
+{
+  "model": "accounts.user",
+  "pk": 6,
+  "fields": {
+    "password": "pbkdf2_sha256$1200000$y4Yo41vqvd3Cd9gdJ9SoKu$y71l83Lll1llXLz6reGEvMHD+/D8XyF8ZVgZpP1DkYA=",
+    "last_login": "2026-03-13T05:04:12.862Z",
+    "is_superuser": false,
+    "username": "dr_lina",
+    "first_name": "",
+    "last_name": "",
+    "email": "",
+    "is_staff": false,
+    "is_active": true,
+    "date_joined": "2026-03-13T04:25:10.011Z",
+    "role": "supervisor",
+    "full_name": "Dr. Lina Hassan",
+    "student_id": null,
+    "department": "Information Systems",
+    "avatar": "",
+    "groups": [],
+    "user_permissions": []
+  }
+},
+{
+  "model": "accounts.user",
+  "pk": 7,
+  "fields": {
+    "password": "pbkdf2_sha256$1200000$wARMbKcxvkNh4HRUYXQGNC$+cbe0fhRf9ocIo8rRL2omWh1oFlzNdI5dPE/YxV3ddk=",
+    "last_login": "2026-03-13T04:56:32.358Z",
+    "is_superuser": false,
+    "username": "dr_faisal",
+    "first_name": "",
+    "last_name": "",
+    "email": "",
+    "is_staff": false,
+    "is_active": true,
+    "date_joined": "2026-03-13T04:25:10.347Z",
+    "role": "supervisor",
+    "full_name": "Dr. Faisal Al-Ghamdi",
+    "student_id": null,
+    "department": "Data Science",
+    "avatar": "",
+    "groups": [],
+    "user_permissions": []
+  }
+},
+{
+  "model": "accounts.user",
+  "pk": 8,
+  "fields": {
+    "password": "pbkdf2_sha256$1200000$9jYK2tqllR0KmZEVH9wL63$OT9xKMshEYjqxaf5512jTxqrn5rdHqGcJSa5zZ6MBis=",
+    "last_login": null,
+    "is_superuser": false,
+    "username": "dr_maha",
+    "first_name": "",
+    "last_name": "",
+    "email": "",
+    "is_staff": false,
+    "is_active": true,
+    "date_joined": "2026-03-13T04:25:10.665Z",
+    "role": "supervisor",
+    "full_name": "Dr. Maha Noor",
+    "student_id": null,
+    "department": "Human-Computer Interaction",
+    "avatar": "",
+    "groups": [],
+    "user_permissions": []
+  }
+},
+{
+  "model": "accounts.user",
+  "pk": 9,
+  "fields": {
+    "password": "pbkdf2_sha256$1200000$0xOHldnp4oqd5eGoHSvTeO$/zAONRKnI6TwCsGZJHLuOwNOCyJP3T8ooEybL5NQaos=",
+    "last_login": "2026-03-13T05:00:21.083Z",
+    "is_superuser": false,
+    "username": "Ali",
+    "first_name": "",
+    "last_name": "",
+    "email": "ali@gmail.com",
+    "is_staff": false,
+    "is_active": true,
+    "date_joined": "2026-03-13T04:40:34.421Z",
+    "role": "student",
+    "full_name": "ali faisl",
+    "student_id": "2345",
+    "department": "cis",
+    "avatar": "",
+    "groups": [],
+    "user_permissions": []
+  }
+},
+{
+  "model": "accounts.user",
+  "pk": 10,
+  "fields": {
+    "password": "pbkdf2_sha256$1200000$EA34D4cRe8QvkBZHH7AO17$hnmnkXQybyIk9403QeWevrF/q5lrTdOmhoorspk3qTQ=",
+    "last_login": "2026-03-13T05:03:29.804Z",
+    "is_superuser": false,
+    "username": "hamad",
+    "first_name": "",
+    "last_name": "",
+    "email": "sdfsad@gmail.com",
+    "is_staff": false,
+    "is_active": true,
+    "date_joined": "2026-03-13T05:02:02.802Z",
+    "role": "student",
+    "full_name": "hamad assaf",
+    "student_id": "3456",
+    "department": "cs",
+    "avatar": "",
+    "groups": [],
+    "user_permissions": []
+  }
+},
+{
+  "model": "accounts.supervisorprofile",
+  "pk": 1,
+  "fields": {
+    "user": 3,
+    "expertise": "AI, Machine Learning",
+    "max_teams": 5,
+    "available": true
+  }
+},
+{
+  "model": "accounts.supervisorprofile",
+  "pk": 2,
+  "fields": {
+    "user": 4,
+    "expertise": "Machine Learning, Deep Neural Networks, Computer Vision\n\nI focus on applied AI research — particularly building systems that can understand images and video. If your project involves AI, robotics, or intelligent automation, I would love to hear from you.",
+    "max_teams": 4,
+    "available": true
+  }
+},
+{
+  "model": "accounts.supervisorprofile",
+  "pk": 3,
+  "fields": {
+    "user": 5,
+    "expertise": "Cloud Architecture, Distributed Systems, DevOps\n\nMy research centres on building scalable, fault-tolerant software systems. I have industry experience at major tech companies and enjoy mentoring teams building real-world platforms.",
+    "max_teams": 4,
+    "available": true
+  }
+},
+{
+  "model": "accounts.supervisorprofile",
+  "pk": 4,
+  "fields": {
+    "user": 6,
+    "expertise": "Cybersecurity, Network Security, Ethical Hacking\n\nI specialise in offensive and defensive security. Great for projects involving secure system design, penetration testing frameworks, or security-aware application development.",
+    "max_teams": 4,
+    "available": true
+  }
+},
+{
+  "model": "accounts.supervisorprofile",
+  "pk": 5,
+  "fields": {
+    "user": 7,
+    "expertise": "Big Data Analytics, Business Intelligence, Data Visualisation\n\nI work at the intersection of data and decision-making. If your project involves large datasets, dashboards, predictive analytics, or data pipelines, reach out.",
+    "max_teams": 4,
+    "available": true
+  }
+},
+{
+  "model": "accounts.supervisorprofile",
+  "pk": 6,
+  "fields": {
+    "user": 8,
+    "expertise": "UX Research, Accessibility, Mobile App Design\n\nMy focus is on how humans interact with technology. I supervise projects that prioritise usability, inclusive design, and user research — especially mobile and web applications.",
+    "max_teams": 4,
+    "available": true
+  }
+}
+]
